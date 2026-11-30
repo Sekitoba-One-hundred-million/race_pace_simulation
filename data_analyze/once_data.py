@@ -28,6 +28,8 @@ class OnceData:
         self.race_data = ps.RaceData()
         self.race_horce_data = ps.RaceHorceData()
         self.horce_data = ps.HorceData()
+        self.jockey_data = ps.JockeyData()
+        self.trainer_data = ps.TrainerData()
 
         self.kinetic_energy = KineticEnergy(self.race_data)
         self.stride_ablity = StrideAblity(self.race_data)
@@ -41,6 +43,7 @@ class OnceData:
         self.data_name_list = []
         self.write_data_list = []
         self.result = {"answer": [], "teacher": [], "year": [], "race_id": [], "ave": [], "category": {}}
+        self.simu_data = {}
         self.data_name_read()
 
     def data_name_read(self):
@@ -83,7 +86,7 @@ class OnceData:
         if len(self.race_horce_data.horce_id_list) == 0:
             return
 
-        self.horce_data.get_multi_data(self.race_horce_data.horce_id_list)
+        self.horce_data.get_multi_data(self.race_horce_data.horce_id_list, select_db=False)
         year = race_id[0:4]
         race_place_num = race_id[4:6]
         day = race_id[9]
