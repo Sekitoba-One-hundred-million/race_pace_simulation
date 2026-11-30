@@ -18,6 +18,7 @@ def main(update=False):
 
     if not update:
         result = manage_once_data.not_update()
+        return result
 
     if rank == 0:
         manage_once_data.start_once_data_rank0()
