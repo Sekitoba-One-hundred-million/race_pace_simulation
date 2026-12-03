@@ -3,9 +3,10 @@ import numpy as np
 from tqdm import tqdm
 
 import SekitobaLibrary as lib
-import SekitobaDataManage as dm            
+import SekitobaDataManage as dm
 
-def data_check( data, answer_key, state = "test" ):
+
+def data_check(data, answer_key, state="test"):
     result = {}
     result["race_id"] = []
     result["test_race_id"] = []
@@ -13,50 +14,47 @@ def data_check( data, answer_key, state = "test" ):
     result["test_teacher"] = []
     result["answer"] = []
     result["test_answer"] = []
-    index_list = list( range( 0, len( data["teacher"] ) ) )
-    random.shuffle( index_list )
+    index_list = list(range(0, len(data["teacher"])))
+    random.shuffle(index_list)
 
-    for i in index_list:        
+    for i in index_list:
         current_data = data["teacher"][i]
         answer_pace = data["answer"][i][answer_key]
-        data_check = lib.test_year_check( data["year"][i], state )
+        data_check = lib.test_year_check(data["year"][i], state)
         race_id = data["race_id"][i]
 
         if data_check == "test":
-            result["test_teacher"].append( current_data )
-            result["test_answer"].append( answer_pace )
-            result["test_race_id"].append( race_id )
+            result["test_teacher"].append(current_data)
+            result["test_answer"].append(answer_pace)
+            result["test_race_id"].append(race_id)
         elif data_check == "teacher":
-            result["teacher"].append( current_data )
-            result["answer"].append( answer_pace )
-            result["race_id"].append( race_id )
-            
+            result["teacher"].append(current_data)
+            result["answer"].append(answer_pace)
+            result["race_id"].append(race_id)
+
     return result
 
-def score_check( data, \
-                models, \
-                answer_key, \
-                result, \
-                score_years = lib.score_years ):
+
+def score_check(data, models, answer_key, result, score_years=lib.score_years):
     predict_data = []
 
     for model in models:
-        predict_data.append( model.predict( np.array( data["teacher"] ) ) )
+        predict_data.append(model.predict(np.array(data["teacher"])))
 
     score = 0
     count = 0
-    
-    for i in range( 0, len( predict_data[0] ) ):
+
+    for i in range(0, len(predict_data[0])):
         race_id = data["race_id"][i]
         year = race_id[0:4]
         ave_data = data["ave"][i][answer_key]
         p_data = 0
 
-        for r in range( 0, len( predict_data ) ):
+        for r in range(0, len(predict_data)):
             p_data += predict_data[r][i]
 
-        p_data /= len( predict_data )
-        lib.dic_append( result, race_id, {} )
+        p_data /= len(predict_data)
+        lib.dic_append(result, race_id, {})
 
         if not answer_key in result[race_id]:
             result[race_id][answer_key] = p_data + ave_data
@@ -64,9 +62,9 @@ def score_check( data, \
             result[race_id][answer_key] += ave_data
 
         if year in lib.score_years:
-            score += abs( p_data - data["answer"][i][answer_key] )
+            score += abs(p_data - data["answer"][i][answer_key])
             count += 1
 
     score /= count
-    print( "{} score: {}".format( answer_key, score ) )
+    print("{} score: {}".format(answer_key, score))
     return score
