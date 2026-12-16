@@ -55,11 +55,12 @@ def score_check(data, models, answer_key, result, score_years=lib.score_years):
 
         p_data /= len(predict_data)
         lib.dic_append(result, race_id, {})
-
-        if not answer_key in result[race_id]:
-            result[race_id][answer_key] = p_data + ave_data
-        else:
-            result[race_id][answer_key] += ave_data
+        result[race_id][answer_key] = p_data
+        result[race_id][answer_key] = data["answer"][i][answer_key]
+        # if not answer_key in result[race_id]:
+        #    result[race_id][answer_key] = p_data + ave_data
+        # else:
+        #    result[race_id][answer_key] += ave_data
 
         if year in lib.score_years:
             score += abs(p_data - data["answer"][i][answer_key])
